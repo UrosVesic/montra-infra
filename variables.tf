@@ -13,6 +13,11 @@ variable "montra_presigner_lambda_function_name" {
   default = "montra-presigner" # change to your desired Lambda function name
 }
 
+variable "montra_receipt_processor_lambda_function_name" {
+  type    = string
+  default = "montra-receipt-processor" # change to your desired Lambda function name
+}
+
 variable "cognito_user_pool_id" {
   type    = string
   default = "eu-central-1_tYEzhz734"
