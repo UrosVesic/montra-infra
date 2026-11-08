@@ -59,3 +59,12 @@ resource "aws_s3_bucket_cors_configuration" "this" {
     expose_headers  = ["ETag"]
   }
 }
+
+resource "aws_s3_bucket_notification" "this" {
+  bucket = aws_s3_bucket.this.id
+  queue {
+    id        = "montra-receipts-queue-notification"
+    events    = ["s3:ObjectCreated:*"]
+    queue_arn = aws_sqs_queue.montra_receipts_queue.arn
+  }
+}
