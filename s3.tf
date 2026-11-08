@@ -54,6 +54,7 @@ resource "aws_s3_bucket_cors_configuration" "this" {
   bucket = aws_s3_bucket.this.id
   cors_rule {
     allowed_methods = ["GET", "PUT"]
+    allowed_headers = ["*"]
     allowed_origins = var.s3_cors_allowed_origins
     expose_headers  = ["ETag"]
   }

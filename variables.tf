@@ -5,10 +5,25 @@ variable "aws_region" {
 
 variable "s3_cors_allowed_origins" {
   type    = list(string)
-  default = ["*"] # change to your allowed origins
+  default = ["http://localhost:5173"] # change to your allowed origins
 }
 
 variable "montra_presigner_lambda_function_name" {
   type    = string
   default = "montra-presigner" # change to your desired Lambda function name
+}
+
+variable "cognito_user_pool_id" {
+  type    = string
+  default = "eu-central-1_tYEzhz734"
+}
+
+variable "cognito_app_client_id" {
+  type    = string
+  default = "35kq5tpku3bkv6l9rkg05v2dde"
+}
+
+variable "api_cors_allowed_origins" {
+  type    = list(string)
+  default = ["http://localhost:5173"]
 }
