@@ -51,6 +51,23 @@ resource "aws_iam_role_policy_attachment" "receipt_processor_sqs" {
   policy_arn = aws_iam_policy.receipt_processor_sqs.arn
 }
 
+resource "aws_iam_role_policy" "receipt_processor_ssm_parameter_store" {
+  name = "montra-receipt-processor-ssm-parameter-store"
+  role = aws_iam_role.receipt_processor.name
+  policy = jsonencode({
+    Statement = [
+      {
+        Action = ["ssm:GetParameter", "ssm:GetParametersByPath"]
+        Effect = "Allow"
+        Resource = [
+          "arn:aws:ssm:${var.aws_region}:${var.account_id}:parameter/montra/receipt-processor/*",
+          "arn:aws:ssm:${var.aws_region}:${var.account_id}:parameter/montra/receipt-processor"
+        ]
+      }
+    ]
+  })
+}
+
 resource "aws_lambda_function" "receipt_processor" {
   function_name    = var.montra_receipt_processor_lambda_function_name
   role             = aws_iam_role.receipt_processor.arn
@@ -89,11 +106,11 @@ resource "aws_lambda_alias" "receipt_processor_live" {
 }
 
 resource "aws_lambda_event_source_mapping" "receipt_processor" {
-  event_source_arn = aws_sqs_queue.montra_receipts_queue.arn
-  function_name    = aws_lambda_alias.receipt_processor_live.arn
-  batch_size       = 1
+  event_source_arn                   = aws_sqs_queue.montra_receipts_queue.arn
+  function_name                      = aws_lambda_alias.receipt_processor_live.arn
+  batch_size                         = 1
   maximum_batching_window_in_seconds = 2
-  function_response_types = ["ReportBatchItemFailures"]
+  function_response_types            = ["ReportBatchItemFailures"]
 
   scaling_config {
     maximum_concurrency = 5

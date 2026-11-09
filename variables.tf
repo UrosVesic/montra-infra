@@ -3,6 +3,11 @@ variable "aws_region" {
   default = "eu-central-1" # change to your region
 }
 
+variable "account_id" {
+  type    = string
+  default = "288761758415"
+}
+
 variable "s3_cors_allowed_origins" {
   type    = list(string)
   default = ["http://localhost:5173"] # change to your allowed origins
