@@ -1,6 +1,6 @@
 resource "aws_sqs_queue" "montra_receipts_queue" {
   name                       = "montra-receipts-queue"
-  visibility_timeout_seconds = 180
+  visibility_timeout_seconds = 360 # >= 6 x Lambda timeout (60 s)
   redrive_policy = jsonencode({
     deadLetterTargetArn = aws_sqs_queue.montra_receipts_dlq.arn
     maxReceiveCount     = 3

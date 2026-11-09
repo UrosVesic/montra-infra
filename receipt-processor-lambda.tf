@@ -68,6 +68,37 @@ resource "aws_iam_role_policy" "receipt_processor_ssm_parameter_store" {
   })
 }
 
+# Reads the uploaded image, OCRs it (Rekognition) and extracts fields with Bedrock
+data "aws_iam_policy_document" "receipt_processor_processing" {
+  statement {
+    sid       = "ReadReceiptImages"
+    actions   = ["s3:GetObject"]
+    resources = ["${aws_s3_bucket.this.arn}/receipts/*"]
+  }
+
+  statement {
+    sid       = "DetectText"
+    actions   = ["rekognition:DetectText"]
+    resources = ["*"] # DetectText has no resource-level permissions
+  }
+
+  statement {
+    sid     = "InvokeHaiku"
+    actions = ["bedrock:InvokeModel"] # Converse is authorized as InvokeModel
+    resources = [
+      # cross-region (eu.*) inference profile + the foundation model in every region it routes to
+      "arn:aws:bedrock:${var.aws_region}:${var.account_id}:inference-profile/eu.anthropic.claude-haiku-4-5-20251001-v1:0",
+      "arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-4-5-20251001-v1:0",
+    ]
+  }
+}
+
+resource "aws_iam_role_policy" "receipt_processor_processing" {
+  name   = "montra-receipt-processor-processing"
+  role   = aws_iam_role.receipt_processor.name
+  policy = data.aws_iam_policy_document.receipt_processor_processing.json
+}
+
 resource "aws_lambda_function" "receipt_processor" {
   function_name    = var.montra_receipt_processor_lambda_function_name
   role             = aws_iam_role.receipt_processor.arn
@@ -76,8 +107,8 @@ resource "aws_lambda_function" "receipt_processor" {
   handler          = "org.springframework.cloud.function.adapter.aws.FunctionInvoker::handleRequest"
   filename         = local.receipt_processor_jar
   source_code_hash = filebase64sha256(local.receipt_processor_jar)
-  memory_size      = 1024
-  timeout          = 30
+  memory_size      = 1536
+  timeout          = 60
   publish          = true
 
   # SnapStart snapshots initialized published versions -> invoke via the alias
