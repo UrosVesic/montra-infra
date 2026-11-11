@@ -1,9 +1,9 @@
 resource "aws_apigatewayv2_api" "this" {
-  name          = "montra-presigner-api"
+  name          = "montra-api" # shared by the presigner and montra-api Lambdas
   protocol_type = "HTTP"
   cors_configuration {
     allow_origins = var.api_cors_allowed_origins
-    allow_methods = ["POST", "GET"]
+    allow_methods = ["POST", "GET", "PUT"]
     allow_headers = ["Authorization", "Content-Type"]
   }
 }
@@ -79,7 +79,7 @@ data "aws_iam_policy" "apigateway_logs" {
 
 resource "aws_apigatewayv2_stage" "live" {
   api_id      = aws_apigatewayv2_api.this.id
-  name        = "live"
+  name        = "$default"
   auto_deploy = true
   access_log_settings {
     destination_arn = aws_cloudwatch_log_group.presigner_apigw_access.arn

@@ -37,3 +37,7 @@ variable "api_cors_allowed_origins" {
   type    = list(string)
   default = ["http://localhost:5173"]
 }
+variable "montra_api_lambda_function_name" {
+  type    = string
+  default = "montra-api"
+}
