@@ -9,8 +9,11 @@ variable "account_id" {
 }
 
 variable "s3_cors_allowed_origins" {
-  type    = list(string)
-  default = ["http://localhost:5173"] # change to your allowed origins
+  type = list(string)
+  default = [
+    "http://localhost:5173",
+    "https://dvx0wwcsst3r0.cloudfront.net"
+  ] # change to your allowed origins
 }
 
 variable "montra_presigner_lambda_function_name" {
@@ -35,7 +38,10 @@ variable "cognito_app_client_id" {
 
 variable "api_cors_allowed_origins" {
   type    = list(string)
-  default = ["http://localhost:5173"]
+  default = [
+    "http://localhost:5173",
+    "https://dvx0wwcsst3r0.cloudfront.net"
+  ]
 }
 variable "montra_api_lambda_function_name" {
   type    = string
