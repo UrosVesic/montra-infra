@@ -108,7 +108,7 @@ resource "aws_lambda_function" "receipt_processor" {
   filename         = local.receipt_processor_jar
   source_code_hash = filebase64sha256(local.receipt_processor_jar)
   memory_size      = 1536
-  timeout          = 60
+  timeout          = 30 # p95 ~6 s; Bedrock calls incl. retries capped at 22 s
   publish          = true
 
   # SnapStart snapshots initialized published versions -> invoke via the alias
@@ -144,7 +144,7 @@ resource "aws_lambda_event_source_mapping" "receipt_processor" {
   function_response_types            = ["ReportBatchItemFailures"]
 
   scaling_config {
-    maximum_concurrency = 5
+    maximum_concurrency = 3 # keep under the Bedrock Haiku quota; raise once the quota is increased
   }
   depends_on = [aws_lambda_alias.receipt_processor_live]
 }
