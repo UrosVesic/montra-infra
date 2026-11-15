@@ -5,6 +5,8 @@ resource "aws_apigatewayv2_api" "this" {
     allow_origins = var.api_cors_allowed_origins
     allow_methods = ["POST", "GET", "PUT"]
     allow_headers = ["Authorization", "Content-Type"]
+    # browsers cache the preflight (Chrome caps at 2h); without it Chrome re-sends OPTIONS after 5s
+    max_age = 3600
   }
 }
 

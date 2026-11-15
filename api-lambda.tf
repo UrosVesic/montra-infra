@@ -100,6 +100,8 @@ resource "aws_apigatewayv2_integration" "api" {
 locals {
   api_routes = toset([
     "GET /expenses",
+    "GET /profile",
+    "PUT /profile",
     "GET /receipts/{id}",
     "PUT /receipts/{id}",
     "POST /receipts",
