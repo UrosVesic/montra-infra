@@ -98,6 +98,8 @@ resource "aws_apigatewayv2_integration" "api" {
 }
 
 locals {
+  # never add /internal/* here: those routes are unauthenticated and only reachable by
+  # direct Lambda invoke (EventBridge Scheduler, see FxRateRefreshController)
   api_routes = toset([
     "GET /expenses",
     "GET /profile",
